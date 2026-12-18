@@ -90,7 +90,7 @@ cd web && ./build.sh
 cd backend && ./build.sh build
 cp crosspaste_linux_amd64 crosspaste_linux_arm64 ../crosspaste/app/server/bin/
 
-# 3) 打包（产物名自动带版本号）
+# 3) 打包（需安装 fnpack 并已导入开发者证书：fnpack cert import -key <key> -crt <crt>；产物名自动带版本号）
 ./package.sh
 ```
 

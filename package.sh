@@ -11,23 +11,31 @@ VERSION="$(sed -n 's/^version=//p' "$ROOT/$APP/manifest" | head -n1)"
 [ -n "$VERSION" ] || { echo "无法从 $APP/manifest 读取 version" >&2; exit 1; }
 OUT="$ROOT/${APP}_v${VERSION}.fpk"
 
-if command -v fnpack >/dev/null 2>&1; then
-  rm -f "$ROOT/$APP.fpk"
-  (cd "$ROOT" && fnpack build --directory "$APP")
-  mv -f "$ROOT/$APP.fpk" "$OUT"
-else
-  # fnpack 缺失时的等价兜底：按 fnpack 产物结构打包——
-  # 根目录平铺 manifest / 生命周期脚本 / 配置 / 向导 / 图标；
-  # app.tgz 内含 server、ui（来自 app/）与 config。
-  echo "未找到 fnpack，按 fnOS 应用包结构直接打包" >&2
-  STAGE="$(mktemp -d)"
-  trap 'rm -rf "$STAGE"' EXIT
-  mkdir -p "$STAGE/app"
-  cp -a "$ROOT/$APP/app/server" "$ROOT/$APP/app/ui" "$STAGE/app/"
-  cp -a "$ROOT/$APP/config" "$STAGE/app/"
-  tar -czf "$STAGE/app.tgz" -C "$STAGE/app" server ui config
-  tar -czf "$OUT" -C "$STAGE" app.tgz -C "$ROOT/$APP" \
-    cmd config ICON.PNG ICON_256.PNG manifest wizard
+# 定位 fnpack：优先 PATH，其次常见的本地缓存位置（历史上 fnpack 常驻缓存
+# 但不在 PATH，导致这里静默落入无证书兜底打包）。
+FNPACK="${FNPACK:-$(command -v fnpack || true)}"
+if [ -z "$FNPACK" ]; then
+  for candidate in "$HOME/.cache/magpie-fpk"/fnpack-* /tmp/fnpack-*; do
+    if [ -x "$candidate" ] && [ ! -d "$candidate" ]; then
+      FNPACK="$candidate"
+      break
+    fi
+  done
 fi
+[ -n "$FNPACK" ] || {
+  echo "未找到 fnpack；请安装 fnpack 并用 fnpack cert import 导入开发者证书后再打包" >&2
+  exit 1
+}
+
+# 必须使用开发者证书签名：未导入证书时 fnpack 会拒绝签名，这里提前给出明确提示，
+# 避免再产出无法上架/无法安装的未签名包。
+if ! "$FNPACK" cert status 2>/dev/null | grep -q 'certificate is ready'; then
+  echo "fnpack 未配置开发者证书；请先执行 fnpack cert import -key <key> -crt <crt>" >&2
+  exit 1
+fi
+
+rm -f "$ROOT/$APP.fpk"
+(cd "$ROOT" && "$FNPACK" build --directory "$APP")
+mv -f "$ROOT/$APP.fpk" "$OUT"
 
 echo "已生成 $OUT"
