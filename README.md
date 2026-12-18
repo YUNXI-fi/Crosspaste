@@ -22,7 +22,9 @@
 - **标签与收藏**：一条内容可挂多个标签；收藏用于标记常用内容，便于筛选
 - **全文检索**：基于 SQLite FTS5，覆盖正文、摘要、标题与标签
 - **对外分享**：生成只读分享链接，有效期可选 1 / 12 / 24 小时或 7 天，支持续期与撤销；提供
-  访问量与下载量统计（访问按访客 24 小时去重，下载只计显式下载），并可逐条查看访问日志
+  访问量与下载量统计（访问按访客 24 小时去重，下载只计显式下载），并可逐条查看访问日志；
+  设置页可填写已认证公众号的 AppID / AppSecret，分享页在微信内转发时显示带标题、摘要与
+  缩略图的小卡片
 - **深浅主题**：默认深色，一键切换，选择保存在本地
 
 ## 安装（fnOS）
@@ -31,11 +33,11 @@
 
 ```bash
 ./package.sh                                 # 打包，生成 crosspaste_v<版本号>.fpk
-appcenter-cli install-fpk crosspaste_v0.2.0.fpk
+appcenter-cli install-fpk crosspaste_v0.2.1.fpk
 appcenter-cli start crosspaste
 ```
 
-产物名取自 `crosspaste/manifest` 的 `version`（如上面的 `crosspaste_v0.2.0.fpk`），
+产物名取自 `crosspaste/manifest` 的 `version`（如上面的 `crosspaste_v0.2.1.fpk`），
 据此可确认装的是哪一版。
 
 也可以在飞牛应用中心直接上传 fpk 安装。安装向导中可设置：

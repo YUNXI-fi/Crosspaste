@@ -33,23 +33,25 @@
       #boot-fallback a { color: #0f766e; font-weight: 600; }
       @keyframes boot-fallback-in { to { opacity: 1 } }
     </style>
-    <!-- 主题引导：data-theme 必须在样式生效前定下来。App.tsx 里的写入发生在首帧之后，
+    <!-- 主题引导：data-theme / data-palette 必须在样式生效前定下来。App.tsx 里的写入发生在首帧之后，
          暗色用户每次加载都会先看到一次浅色白闪。规则与 App.tsx 的初始值一致：
-         只有显式选过 light 才是浅色，未设置时按默认深色。 -->
+         只有显式选过 light 才是浅色，未设置时按默认深色；配色默认蓝图朱砂，仅显式选过 paper 才用宣纸墨痕。 -->
     <script>
       (function () {
         try {
           if (localStorage.getItem('cp-theme') !== 'light') {
             document.documentElement.dataset.theme = 'dark'
           }
+          document.documentElement.dataset.palette = localStorage.getItem('cp-palette') === 'paper' ? 'paper' : 'blueprint'
         } catch (e) {
-          /* localStorage 不可用（隐私模式等）：按默认深色走 */
+          /* localStorage 不可用（隐私模式等）：按默认深色 + 蓝图朱砂走 */
           document.documentElement.dataset.theme = 'dark'
+          document.documentElement.dataset.palette = 'blueprint'
         }
       })()
     </script>
-    <script type="module" crossorigin src="/assets/index-DD47VZoW.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CYHHfllZ.css">
+    <script type="module" crossorigin src="/assets/index-BD08f5sh.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CpvA3FcH.css">
   </head>
   <body>
     <div id="root">
